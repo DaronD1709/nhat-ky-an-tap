@@ -224,7 +224,6 @@ summary{cursor:pointer;font-weight:600}
       <div class="fields">
         <div><label for="fc-target">Cân mục tiêu (kg)</label><input type="number" id="fc-target" min="40" max="250" step="0.5" inputmode="decimal"></div>
         <div><label for="fc-adh">Ăn đúng kế hoạch (%)</label><input type="number" id="fc-adh" min="50" max="100" step="5" value="90" inputmode="numeric"></div>
-        <div class="wide"><label for="fc-kcal">Ăn cố định mỗi ngày (kcal), để trống = mục tiêu hôm nay</label><input type="number" id="fc-kcal" min="800" max="4000" step="50" inputmode="numeric"></div>
       </div>
       <div class="chips" id="fc-chips" style="margin:10px 0" role="group" aria-label="Mốc cân gợi ý"></div>
       <div id="fc-out"></div>
@@ -625,30 +624,20 @@ function renderForecast(){
   const out=$('#fc-out');out.textContent='';
   if(!(tg>=40)){out.append(h('p',{class:'muted'},'Nhập cân mục tiêu từ 40 kg.'));return;}
   if(tg>=start){out.append(h('p',{class:'muted'},'Cân mục tiêu phải thấp hơn cân hiện tại ('+fmt(start,1)+' kg).'));return;}
-  const kin=parseFloat($('#fc-kcal').value),menu=kin>=800?Math.round(kin):calc(PW()).kcal;
-  const sc=[
-    {name:'Giữ nguyên lượng ăn',note:'Ăn cố định '+fmt(menu)+' kcal mỗi ngày, không chỉnh khi cân nặng giảm',fn:()=>menu},
-    {name:'Tính lại theo cân mới',note:'Tính lại kcal theo cân mới, thiếu hụt '+fmt(p.deficit)+' kcal mỗi ngày',fn:t=>t-p.deficit}
-  ];
-  const tiles=h('div',{style:'display:grid;grid-template-columns:repeat(2,1fr);gap:8px'});
-  let warn=false;const bTg=10*tg+6.25*p.heightCm-5*p.age+(p.sex==='m'?5:-161);
-  sc.forEach(x=>{
-    const r=simulate(start,tg,p,x.fn,adh);
-    if(r&&r.last<bTg)warn=true;
-    tiles.append(h('div',{class:'tile'},h('div',{class:'lb'},x.name),
-      r?[h('div',{class:'num'},fmt(r.weeks,1)+' tuần'),h('div',null,'Khoảng '+fullDate(addDays(sd,Math.round(r.weeks*7)))),
-         h('div',{class:'small muted'},'Giảm trung bình '+fmt((start-tg)/r.weeks,2)+' kg mỗi tuần'),
-         h('div',{class:'small muted'},'Ăn '+fmt(r.first)+(Math.abs(r.last-r.first)>5?' → '+fmt(r.last):'')+' kcal mỗi ngày')]
-        :h('div',{class:'muted'},'Không đạt được trong 3 năm với mức ăn này.'),
-      h('div',{class:'small muted',style:'margin-top:4px'},x.note)));
-  });
-  out.append(tiles);
+  const fn=t=>t-p.deficit; // ăn tính lại theo cân mới, giữ thiếu hụt cố định
+  const bTg=10*tg+6.25*p.heightCm-5*p.age+(p.sex==='m'?5:-161);
+  const r=simulate(start,tg,p,fn,adh);
+  const warn=!!(r&&r.last<bTg);
+  out.append(h('div',{class:'tile'},
+    r?[h('div',{class:'num'},fmt(r.weeks,1)+' tuần'),h('div',null,'Khoảng '+fullDate(addDays(sd,Math.round(r.weeks*7)))),
+       h('div',{class:'small muted'},'Giảm trung bình '+fmt((start-tg)/r.weeks,2)+' kg mỗi tuần'),
+       h('div',{class:'small muted'},'Ăn '+fmt(r.first)+(Math.abs(r.last-r.first)>5?' → '+fmt(r.last):'')+' kcal mỗi ngày (tính lại theo cân mới, thiếu hụt '+fmt(p.deficit)+' kcal)')]
+      :h('div',{class:'muted'},'Không đạt được trong 3 năm với mức ăn này.')));
   const marks=[66,63,60,58].filter(v=>v<start);
   if(marks.length){
-    const cell=(fn,v)=>{const r=simulate(start,v,p,fn,adh);return r?fmt(r.weeks,1)+' tuần · '+fullDate(addDays(sd,Math.round(r.weeks*7))):'–';};
     out.append(h('div',{class:'tw',style:'margin-top:10px'},h('table',null,
-      h('thead',null,h('tr',null,['Mốc','Giữ nguyên lượng ăn','Tính lại theo cân mới'].map(x=>h('th',null,x)))),
-      h('tbody',null,marks.map(v=>h('tr',null,h('td',null,v+' kg'),h('td',null,cell(sc[0].fn,v)),h('td',null,cell(sc[1].fn,v))))))));
+      h('thead',null,h('tr',null,['Mốc','Thời gian dự kiến'].map(x=>h('th',null,x)))),
+      h('tbody',null,marks.map(v=>{const q=simulate(start,v,p,fn,adh);return h('tr',null,h('td',null,v+' kg'),h('td',null,q?fmt(q.weeks,1)+' tuần · '+fullDate(addDays(sd,Math.round(q.weeks*7))):'–'));})))));
   }
   if(warn)out.append(h('p',{class:'hint'},'Ở cân mục tiêu này, mức ăn thấp hơn BMR ('+fmt(bTg)+' kcal). Không nên ăn thấp như vậy, nên giảm thiếu hụt hoặc chọn mốc cao hơn.'));
   out.append(h('p',{class:'hint'},'Vòng eo mục tiêu: dưới '+fmt(p.heightCm*0.5)+' cm (nửa chiều cao). Nhìn vòng eo và gương nhiều hơn số cân.'));
@@ -926,7 +915,6 @@ function buildStatic(){
   });
   $('#fc-target').addEventListener('input',()=>{ui.fcTouched=true;renderForecast();});
   $('#fc-adh').addEventListener('input',renderForecast);
-  $('#fc-kcal').addEventListener('input',renderForecast);
   $('#copy').addEventListener('click',()=>{
     const ta=$('#report');ta.select();
     const done=()=>toast('Đã sao chép. Dán vào chat với Claude.');
