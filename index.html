@@ -375,7 +375,9 @@ const FOODS={
   tom:{n:'Cà chua (1 quả)',k:25,p:1.2,f:0.3,c:5.5},
   car:{n:'Cà rốt (1 củ nhỏ)',k:41,p:0.9,f:0.2,c:9.6},
   ban:{n:'Chuối (1 quả)',k:105,p:1.3,f:0.4,c:27},
-  oil:{n:'Dầu lạc (1 muỗng cà phê)',k:40,p:0,f:4.5,c:0}
+  oil:{n:'Dầu lạc (1 muỗng cà phê)',k:40,p:0,f:4.5,c:0},
+  basa:{n:'Cá basa phi lê (1 phần 200 g sống)',k:170,p:30,f:4,c:0},
+  shr:{n:'Tôm bóc vỏ (1 phần 150 g)',k:140,p:30,f:2,c:0}
 };
 const TEMPLATES=[
   {n:'Sáng mẫu',meal:0,parts:[['egg',3],['rice',1],['tom',1]]},
@@ -957,21 +959,24 @@ function showTab(){
 /* ---------- kế hoạch ăn trong ngày ---------- */
 const SCAL={rice:1,ck150:1,ck100:1,pk150:1,pk100:1}; // cơm và thịt co giãn để khớp mục tiêu, món còn lại giữ nguyên
 // tên ngắn, đơn vị, khối lượng mỗi đơn vị (g hoặc ml) để hiện định lượng cụ thể
-const FINFO={egg:['Trứng gà luộc','quả',50,'g'],tuna:['Cá ngừ hộp ngâm nước','hộp',140,'g'],cuc:['Dưa leo','quả',200,'g'],tom:['Cà chua','quả',120,'g'],car:['Cà rốt','củ',100,'g'],ban:['Chuối','quả',120,'g'],oil:['Dầu lạc','muỗng cà phê',5,'ml']};
+const FINFO={egg:['Trứng gà luộc','quả',50,'g'],tuna:['Cá ngừ hộp ngâm nước','hộp',140,'g'],cuc:['Dưa leo','quả',200,'g'],tom:['Cà chua','quả',120,'g'],car:['Cà rốt','củ',100,'g'],ban:['Chuối','quả',120,'g'],oil:['Dầu lạc','muỗng cà phê',5,'ml'],basa:['Cá basa phi lê sống','phần',200,'g'],shr:['Tôm bóc vỏ','phần',150,'g']};
+const SUBS={tuna:'Cá ngừ hộp (như cũ)',ga:'Thêm ức gà',basa:'Cá basa phi lê',shr:'Tôm',trung:'Thêm trứng'};
+const DINNER={tuna:[['ck100',1],['tuna',1],['egg',1]],ga:[['ck100',2],['egg',1]],basa:[['ck100',1],['basa',1],['egg',1]],shr:[['ck100',1],['shr',1],['egg',1]],trung:[['ck100',1],['egg',5]]};
+const subOf=()=>{const x=state.settings&&state.settings.sub;return SUBS[x]?x:'tuna';};
 function qtyName(k,fd,q,f){
-  if(SCAL[k]){const g=Math.round(parseFloat(fd.n.match(/(\d+) g/)[1])*f/5)*5,raw=k.indexOf('rice')===0?'':' (sống ~'+Math.round(g*1.33/5)*5+' g)';return fd.n.replace(/\d+ g/,g+' g')+raw;}
+  if(SCAL[k]){const g=Math.round(parseFloat(fd.n.match(/(\d+) g/)[1])*q*f/5)*5,raw=k.indexOf('rice')===0?'':' (sống ~'+Math.round(g*1.33/5)*5+' g)';return fd.n.replace(/\d+ g/,g+' g')+raw;}
   const i=FINFO[k];return i[0]+' '+q+' '+i[1]+' (~'+fmt(i[2]*q)+' '+i[3]+')';
 }
 function tplPlan(src,date){
   const target=calc(PW()).kcal,pork=src==='tpl-heo'||(src==='tpl-mix'&&parse(date).getDate()%2===0);
   const swap=k=>pork?({ck150:'pk150',ck100:'pk100'}[k]||k):k;
-  const base=[[0,[['egg',3],['rice',1],['tom',1]]],[1,[['ck150',1],['rice',1],['cuc',1],['oil',1]]],[2,[['ban',1]]],[3,[['ck100',1],['tuna',1],['egg',1],['rice',1],['tom',1],['car',1],['oil',1]]]];
+  const base=[[0,[['egg',3],['rice',1],['tom',1]]],[1,[['ck150',1],['rice',1],['cuc',1],['oil',1]]],[2,[['ban',1]]],[3,DINNER[subOf()].concat([['rice',1],['tom',1],['car',1],['oil',1]])]];
   let fixed=0,sc=0;
   base.forEach(b=>b[1].forEach(a=>{const k=swap(a[0]),v=FOODS[k].k*a[1];if(SCAL[k])sc+=v;else fixed+=v;}));
   const f=Math.min(1.6,Math.max(0.6,(target-fixed)/sc));
   return {f:f,meals:base.map(b=>({meal:b[0],items:b[1].map(a=>{
     const k=swap(a[0]),fd=FOODS[k],m=a[1]*(SCAL[k]?f:1);
-    return {meal:b[0],name:qtyName(k,fd,a[1],f),kcal:r1(fd.k*m),p:r1(fd.p*m),f:r1(fd.f*m),c:r1(fd.c*m)};})}))};
+    return {k:k,q:a[1],g:SCAL[k]?Math.round(parseFloat(fd.n.match(/(\d+) g/)[1])*a[1]*f/5)*5:0,meal:b[0],name:qtyName(k,fd,a[1],f),kcal:r1(fd.k*m),p:r1(fd.p*m),f:r1(fd.f*m),c:r1(fd.c*m)};})}))};
 }
 function planFor(date){
   const src=(state.settings&&state.settings.src)||'tpl-ga',m=state.menus[src];
@@ -987,10 +992,12 @@ function renderDayPlan(){
     h('option',{value:'tpl-ga'},'Thực đơn mẫu, thịt gà'),h('option',{value:'tpl-heo'},'Thực đơn mẫu, thịt heo'),h('option',{value:'tpl-mix'},'Thực đơn mẫu, đổi gà heo mỗi ngày'),
     Object.values(state.menus).filter(m=>m&&m.items).sort((a,b)=>a.name<b.name?-1:1).map(m=>h('option',{value:m.id},m.name)));
   sel.value=[].some.call(sel.options,o=>o.value===src)?src:'tpl-ga';
+  const sub=h('select',{'aria-label':'Món đạm thay cá ngừ hộp',onchange:e=>{if(!guard())return;state.settings=Object.assign({},state.settings,{sub:e.target.value});persist('settings',null,state.settings);render();}},Object.keys(SUBS).map(k=>h('option',{value:k},'Món đạm bữa tối: '+SUBS[k])));
+  sub.value=subOf();sub.style.marginTop='8px';
   const eaten=i=>((state.days[ui.date]&&state.days[ui.date].items)||[]).filter(x=>(x.meal==null?0:x.meal)===i).reduce((a,x)=>a+(x.kcal||0),0);
   const total=pl.meals.reduce((a,m)=>a+m.items.reduce((b,x)=>b+x.kcal,0),0);
   box.append(h('h2',null,'Nên ăn gì hôm nay'),
-    h('p',{class:'muted small'},'Gợi ý theo mục tiêu '+fmt(tg)+' kcal. Cơm và thịt tự chỉnh lượng cho khớp. Cơm và thịt tính khi đã nấu chín, khối lượng thịt sống ghi trong ngoặc. Bấm Thêm để ghi vào nhật ký.'),sel,
+    h('p',{class:'muted small'},'Gợi ý theo mục tiêu '+fmt(tg)+' kcal. Cơm và thịt tự chỉnh lượng cho khớp. Cơm và thịt tính khi đã nấu chín, khối lượng thịt sống ghi trong ngoặc. Bấm Thêm để ghi vào nhật ký.'),sel,sub,
     ...pl.meals.map(m=>{
       const k=m.items.reduce((a,x)=>a+x.kcal,0),e=eaten(m.meal);
       if(!m.items.length)return null;
@@ -1006,21 +1013,19 @@ function shopRows(){
   const days=Math.min(14,Math.max(1,parseInt($('#shop-days').value,10)||7)),src=$('#shop-src').value,rows=[];
   const gstr=g=>g>=1000?fmt(g/1000,2)+' kg':fmt(g)+' g';
   if(src==='tpl'){
-    const f=tplPlan('tpl-ga',todayStr()).f,c5=g=>Math.round(g*f/5)*5;
-    const rice=c5(150),mTrua=c5(150),mToi=c5(100),meat=$('#shop-meat').value;
+    const meat=$('#shop-meat').value,sub=subOf();
     const dGa=meat==='ga'?days:meat==='mix'?Math.ceil(days/2):0,dHeo=days-dGa;
-    const meatRaw=d=>Math.ceil((mTrua+mToi)*d*1.33/50)*50;
-    if(dGa)rows.push({n:'Ức gà sống',a:gstr(meatRaw(dGa)),t:(mTrua+mToi)+' g chín mỗi ngày, '+dGa+' ngày'});
-    if(dHeo)rows.push({n:'Thăn heo nạc sống',a:gstr(meatRaw(dHeo)),t:(mTrua+mToi)+' g chín mỗi ngày, '+dHeo+' ngày'});
-    rows.push({n:'Gạo',a:gstr(Math.ceil(rice*3*days/2.6/50)*50),t:rice+' g cơm chín mỗi bữa, 3 bữa mỗi ngày'});
-    rows.push({n:'Trứng gà',a:4*days+' quả',t:'4 quả mỗi ngày'});
-    rows.push({n:'Cá ngừ hộp ngâm nước',a:days+' hộp',t:'1 hộp mỗi ngày'});
-    rows.push({n:'Cà chua',a:2*days+' quả',t:'2 quả mỗi ngày'});
-    rows.push({n:'Dưa leo',a:days+' quả',t:'1 quả mỗi ngày'});
-    rows.push({n:'Cà rốt',a:days+' củ',t:'1 củ mỗi ngày'});
-    rows.push({n:'Chuối',a:days+' quả',t:'1 quả mỗi ngày'});
-    rows.push({n:'Dầu lạc',a:fmt(2*days*5)+' ml',t:'2 muỗng cà phê mỗi ngày'});
-    $('#shop-note').textContent='Khẩu phần ×'+(Math.round(f*100)/100)+' so với thực đơn mẫu (mục tiêu '+fmt(calc(PW()).kcal)+' kcal). Thịt tính khối lượng sống (chín nhẹ đi khoảng 25%), gạo tính gạo sống (nấu ra khoảng 2,6 lần).';
+    const per=k2=>{const t={};tplPlan(k2,todayStr()).meals.forEach(m=>m.items.forEach(x=>{const o=t[x.k]||(t[x.k]={q:0,g:0});o.q+=x.q;o.g+=x.g;}));return t;};
+    const pg=per('tpl-ga'),ph=per('tpl-heo'),sum=(t,ks)=>ks.reduce((a,k)=>a+(t[k]?t[k].g:0),0);
+    const raw=g=>Math.ceil(g*1.33/50)*50;
+    if(dGa){const c=sum(pg,['ck150','ck100']);rows.push({n:'Ức gà sống',a:gstr(raw(c*dGa)),t:c+' g chín mỗi ngày, '+dGa+' ngày'});}
+    if(dHeo){const c=sum(ph,['pk150','pk100']);rows.push({n:'Thăn heo nạc sống',a:gstr(raw(c*dHeo)),t:c+' g chín mỗi ngày, '+dHeo+' ngày'});}
+    const rc=sum(pg,['rice']);
+    rows.push({n:'Gạo',a:gstr(Math.ceil(rc*days/2.6/50)*50),t:Math.round(rc/3/5)*5+' g cơm chín mỗi bữa, 3 bữa mỗi ngày'});
+    const cnt=(k,u)=>{const q=pg[k]?pg[k].q:0;if(q)rows.push({n:FINFO[k][0],a:(u==='g'?gstr(q*FINFO[k][2]*days):u==='ml'?fmt(q*FINFO[k][2]*days)+' ml':fmt(q*days)+' '+u),t:fmt(q)+' '+FINFO[k][1]+' mỗi ngày'});};
+    cnt('egg','quả');cnt('tuna','hộp');cnt('basa','g');cnt('shr','g');cnt('tom','quả');cnt('cuc','quả');cnt('car','củ');cnt('ban','quả');cnt('oil','ml');
+    const tg=calc(PW()).kcal;
+    $('#shop-note').textContent='Khẩu phần ×'+(Math.round(tplPlan('tpl-ga',todayStr()).f*100)/100)+' so với thực đơn mẫu (mục tiêu '+fmt(tg)+' kcal). Món đạm thay cá ngừ: '+SUBS[sub]+' (đổi ở mục Hôm nay). Thịt tính khối lượng sống (chín nhẹ đi khoảng 25%), gạo tính gạo sống (nấu ra khoảng 2,6 lần).';
   }else{
     const m=state.menus[src];if(!m)return rows;
     const f=menuFactor(m),agg={};
