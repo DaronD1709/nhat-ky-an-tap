@@ -641,7 +641,8 @@ function renderForecast(){
   }
   if(tg/(hm*hm)<18.5)out.append(h('p',{class:'hint'},'Cân mục tiêu này ứng với BMI '+fmt(tg/(hm*hm),1)+', dưới mức bình thường (18,5). Không nên giảm tới đó.'));
   if(warn)out.append(h('p',{class:'hint'},'Ở cân mục tiêu này, mức ăn thấp hơn BMR ('+fmt(bTg)+' kcal). Không nên ăn thấp như vậy, nên giảm thiếu hụt hoặc chọn mốc cao hơn.'));
-  out.append(h('p',{class:'hint'},'Vòng eo mục tiêu: dưới '+fmt(p.heightCm*0.5)+' cm (nửa chiều cao). Nhìn vòng eo và gương nhiều hơn số cân.'));
+  const wl=Object.values(state.weights).filter(w=>w&&w.waist).sort((x,y)=>x.date<y.date?-1:1),lwst=wl[wl.length-1],wt=p.heightCm*0.5;
+  out.append(h('p',{class:'hint'},'Vòng eo mục tiêu: dưới '+fmt(wt)+' cm (nửa chiều cao, mốc cố định theo chiều cao). '+(lwst?'Vòng eo gần nhất '+fmt(lwst.waist,1)+' cm ('+dm(lwst.date)+'): '+(lwst.waist<wt?'đã đạt.':'còn cách '+fmt(lwst.waist-wt,1)+' cm.'):'Chưa có số đo vòng eo, hãy ghi ở mục Ghi cân nặng.')));
   out.append(h('p',{class:'small muted'},'Đây là dự báo theo công thức (7.700 kcal ≈ 1 kg), không phải cam kết. Tuần đầu thường giảm nhanh vì nước, các tuần sau chậm dần. Tập tạ có thể tăng cơ nên cân giảm chậm hơn trong khi vòng eo vẫn giảm. Nên cân và cập nhật lại sau mỗi 4 tuần.'));
 }
 function renderWeight(){
