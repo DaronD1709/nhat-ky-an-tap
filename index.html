@@ -353,8 +353,9 @@ function toast(msg){const t=$('#toast');t.textContent=msg;t.style.display='block
 
 /* ---------- dữ liệu mẫu ---------- */
 const DEF={name:'',sex:'m',age:25,heightCm:170,weightKg:70};
-// Hằng số cố định: hệ số vận động 1,375, thiếu hụt 500 kcal, đạm 2 g/kg, béo 0,8 g/kg (không cho sửa)
-const CX={activity:1.375,deficit:500,proteinPerKg:2,fatPerKg:0.8};
+// Hằng số cố định: thiếu hụt 500 kcal, đạm 2 g/kg, béo 0,8 g/kg (không cho sửa)
+const CX={deficit:500,proteinPerKg:2,fatPerKg:0.8};
+const ACT={3:1.375,4:1.45,5:1.5,6:1.55}; // hệ số vận động theo số buổi tạ mỗi tuần; 3 buổi = 1,375 như công thức gốc
 const MEALS=['Sáng','Trưa','Chiều','Tối'];
 const FOODS={
   egg:{n:'Trứng gà luộc (1 quả)',k:72,p:6,f:5,c:0.5},
@@ -421,7 +422,7 @@ const STANDALONE=!(window.claude&&window.claude.use); // chạy ngoài Claude (v
 let db=null,uidv=null,mode='pending',ready=false;
 let state={profile:null,settings:null,days:{},weights:{},foods:{},menus:{}};
 const ui={tab:'hom-nay',date:todayStr(),meal:(function(){const hr=new Date().getHours();return hr<10?0:hr<15?1:hr<18?2:3;})(),status:'loading',cache:{},week:null};
-const P=()=>Object.assign({},DEF,state.profile||{},CX);
+const P=()=>Object.assign({},DEF,state.profile||{},CX,{activity:ACT[perWeek()]});
 // cân nặng dùng để tính mục tiêu: lần cân gần nhất, nếu chưa cân thì lấy cân trong hồ sơ
 function curWeight(){
   const ws=Object.values(state.weights).filter(w=>w&&w.kg&&w.date<=todayStr()).sort((a,b)=>a.date<b.date?-1:1),l=ws[ws.length-1];
@@ -698,7 +699,7 @@ function renderPlan(){
   Object.keys(PLANS).forEach(k=>pc.append(h('button',{type:'button','aria-pressed':String(planId()===k),onclick:()=>setS({plan:k})},PLANS[k].name)));
   const dc=$('#daychips');dc.textContent='';
   [3,4,5,6].forEach(n=>dc.append(h('button',{type:'button','aria-pressed':String(perWeek()===n),onclick:()=>setS({days:n})},n+' buổi')));
-  $('#plandesc').textContent=perWeek()+' buổi tạ mỗi tuần ('+GYMDAYS[perWeek()].map(i=>DN[i]).join(', ')+'). '+PLANS[planId()].desc;
+  $('#plandesc').textContent=perWeek()+' buổi tạ mỗi tuần ('+GYMDAYS[perWeek()].map(i=>DN[i]).join(', ')+'). '+PLANS[planId()].desc+' Mục tiêu calo hiện tại: '+fmt(calc(PW()).kcal)+' kcal mỗi ngày.';
   const dw=$('#daywarn'),n=perWeek();
   dw.hidden=!(n>=5||(planId()==='full'&&n>=4));
   dw.textContent=planId()==='full'&&n>=5?'Full body 5–6 buổi mỗi tuần rất nặng, dễ thiếu hồi phục. Nên chuyển sang PPL hoặc giảm còn 3–4 buổi.':n>=5?'Tập '+n+' buổi mỗi tuần cần ngủ đủ và ăn đủ đạm. Thấy mệt kéo dài hoặc đau khớp thì giảm bớt buổi.':'Full body 4 buổi mỗi tuần vẫn được nếu ngủ đủ, nhưng 3 buổi thường đủ để giảm mỡ.';
@@ -716,7 +717,7 @@ function renderPlan(){
 /* ---------- vẽ: hồ sơ ---------- */
 function formVals(){
   const g=id=>parseFloat($('#'+id).value);
-  return Object.assign({name:$('#p-name').value.trim().slice(0,40),sex:$('#p-sex').value,age:g('p-age'),heightCm:g('p-height'),weightKg:g('p-weight'),targetKg:g('p-target'),targetDate:$('#p-tdate').value},CX);
+  return Object.assign({name:$('#p-name').value.trim().slice(0,40),sex:$('#p-sex').value,age:g('p-age'),heightCm:g('p-height'),weightKg:g('p-weight'),targetKg:g('p-target'),targetDate:$('#p-tdate').value},CX,{activity:ACT[perWeek()]});
 }
 function populateProfile(){
   const f=$('#pform');if(f.contains(document.activeElement)&&document.activeElement!==document.body)return;
@@ -733,7 +734,7 @@ function renderCalc(){
   const c=calc(v);
   [['BMI',fmt(c.bmi,1),bmiLabel(c.bmi)],['BMR',fmt(c.bmr),'kcal nghỉ'],['TDEE',fmt(c.tdee),'kcal mỗi ngày'],['Mục tiêu',fmt(c.kcal),'kcal mỗi ngày'],['Đạm',fmt(c.p)+' g',''],['Béo',fmt(c.f)+' g',''],['Tinh bột',fmt(c.c)+' g','']].forEach(a=>
     box.append(h('div',{class:'tile'},h('div',{class:'lb'},a[0]),h('div',{class:'num'},a[1]),h('div',{class:'lb'},a[2]))));
-  w.append(h('p',{class:'small muted',style:'margin-top:8px'},'Công thức cố định: hệ số vận động 1,375, thiếu hụt 500 kcal mỗi ngày, đạm 2 g mỗi kg, béo 0,8 g mỗi kg, tinh bột là phần còn lại.'));
+  w.append(h('p',{class:'small muted',style:'margin-top:8px'},'Hệ số vận động '+v.activity+' (theo '+perWeek()+' buổi tạ mỗi tuần, đổi ở mục Lịch tập). Cố định: thiếu hụt 500 kcal mỗi ngày, đạm 2 g mỗi kg, béo 0,8 g mỗi kg, tinh bột là phần còn lại.'));
   if(c.kcal<c.bmr)w.append(h('p',{class:'hint'},'Mục tiêu thấp hơn BMR. Ăn thấp như vậy dễ mệt và mất cơ, nên giảm mức thiếu hụt.'));
   else if(v.deficit>800)w.append(h('p',{class:'hint'},'Thiếu hụt trên 800 kcal mỗi ngày là mức mạnh, nên giảm.'));
 }
