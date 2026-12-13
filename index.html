@@ -283,6 +283,7 @@ summary{cursor:pointer;font-weight:600}
         <div id="shop-meatw"><label for="shop-meat">Loại thịt</label><select id="shop-meat"><option value="ga">Ức gà</option><option value="heo">Thăn heo nạc</option><option value="mix">Nửa gà, nửa heo</option></select></div>
         <div><label for="shop-days">Số ngày nấu</label><input type="number" id="shop-days" min="1" max="14" value="7" inputmode="numeric"></div>
       </div>
+      <div class="hint small" id="shop-status"></div>
       <p class="hint small" id="shop-note"></p>
       <div id="shop-list"></div>
       <div class="row" style="margin-top:10px"><button class="btn" type="button" id="shop-copy">Sao chép danh sách</button></div>
@@ -426,6 +427,12 @@ let db=null,uidv=null,mode='pending',ready=false;
 let state={profile:null,settings:null,days:{},weights:{},foods:{},menus:{}};
 const ui={tab:'hom-nay',date:todayStr(),meal:(function(){const hr=new Date().getHours();return hr<10?0:hr<15?1:hr<18?2:3;})(),status:'loading',cache:{},week:null};
 const P=()=>Object.assign({},DEF,state.profile||{});
+// cân nặng dùng để tính mục tiêu: lần cân gần nhất, nếu chưa cân thì lấy cân trong hồ sơ
+function curWeight(){
+  const ws=Object.values(state.weights).filter(w=>w&&w.kg&&w.date<=todayStr()).sort((a,b)=>a.date<b.date?-1:1),l=ws[ws.length-1];
+  return l?{kg:l.kg,date:l.date}:{kg:P().weightKg,date:null};
+}
+const PW=()=>Object.assign({},P(),{weightKg:curWeight().kg});
 
 function ref(kind,key){
   const base='data/users/'+uidv,pr=db.doc(base+'/profile');
@@ -655,7 +662,7 @@ function renderForecast(){
   out.append(h('p',{class:'small muted'},'Đây là dự báo theo công thức (7.700 kcal ≈ 1 kg), không phải cam kết. Tuần đầu thường giảm nhanh vì nước, các tuần sau chậm dần. Tập tạ có thể tăng cơ nên cân giảm chậm hơn trong khi vòng eo vẫn giảm. Nên cân và cập nhật lại sau mỗi 4 tuần.'));
 }
 function renderWeight(){
-  drawChart();renderForecast();
+  drawChart();renderForecast();renderShop();renderToday();
   const wk=weekList();
   const stats=wk.map(weekStats);
   // bảng tuần
@@ -749,7 +756,7 @@ function renderFoods(){
     h('button',{class:'btn del small',type:'button','aria-label':'Xóa '+f.n+' khỏi kho',onclick:()=>{if(!guard())return;delete state.foods[f.id];persist('foods',f.id,null);renderFoods();}},'×'))));
 }
 // Thực đơn tự chỉnh: khẩu phần co giãn theo mục tiêu calo hiện tại so với lúc lưu
-function menuFactor(m){if(!m.auto||!(m.targetAt>0))return 1;return Math.min(1.4,Math.max(0.6,calc(P()).kcal/m.targetAt));}
+function menuFactor(m){if(!m.auto||!(m.targetAt>0))return 1;return Math.min(1.4,Math.max(0.6,calc(PW()).kcal/m.targetAt));}
 function scaleName(name,f){
   if(Math.abs(f-1)<0.005)return name;
   const re=/(\d+(?:[.,]\d+)?)(\s*g\b)/i;
@@ -762,7 +769,7 @@ function renderMenus(){
   const box=$('#menus');box.textContent='';
   const list=Object.values(state.menus).filter(m=>m&&m.items).sort((a,b)=>a.name<b.name?-1:1);
   if(!list.length){box.append(h('p',{class:'muted',style:'margin-top:8px'},'Chưa có thực đơn nào.'));return;}
-  const tg=calc(P()).kcal;
+  const tg=calc(PW()).kcal;
   list.forEach(m=>{
     const f=menuFactor(m),items=menuItems(m,f),k=items.reduce((a,i)=>a+i.kcal,0);
     const info=m.auto&&Math.abs(f-1)>=0.005?'Mục tiêu lúc lưu '+fmt(m.targetAt)+', hiện '+fmt(tg)+' kcal: khẩu phần ×'+(Math.round(f*100)/100)+(f===0.6||f===1.4?' (đã chạm giới hạn)':'')+', còn '+fmt(k)+' kcal.':'Tổng '+fmt(k)+' kcal.';
@@ -771,7 +778,7 @@ function renderMenus(){
       h('p',{class:'small muted',style:'margin:0 0 6px'},info),
       h('div',{class:'row'},
         h('button',{class:'btn small',type:'button',onclick:()=>{addItems(menuItems(m,menuFactor(m)));toast('Đã thêm thực đơn vào ngày này.');}},'Dùng cho ngày này'),
-        h('label',{style:'display:flex;gap:6px;align-items:center;margin:0'},h('input',{type:'checkbox',checked:!!m.auto,onchange:e=>{if(!guard()){e.target.checked=!e.target.checked;return;}const o=Object.assign({},m,{auto:e.target.checked,targetAt:m.targetAt>0?m.targetAt:calc(P()).kcal});state.menus[m.id]=o;persist('menus',m.id,o);renderMenus();}}),'Tự chỉnh khẩu phần'),
+        h('label',{style:'display:flex;gap:6px;align-items:center;margin:0'},h('input',{type:'checkbox',checked:!!m.auto,onchange:e=>{if(!guard()){e.target.checked=!e.target.checked;return;}const o=Object.assign({},m,{auto:e.target.checked,targetAt:m.targetAt>0?m.targetAt:calc(PW()).kcal});state.menus[m.id]=o;persist('menus',m.id,o);renderMenus();}}),'Tự chỉnh khẩu phần'),
         h('button',{class:'btn del small',type:'button',onclick:()=>{if(!guard())return;delete state.menus[m.id];persist('menus',m.id,null);renderMenus();}},'Xóa')),
       h('details',null,h('summary',null,'Xem khẩu phần'),items.map(i=>h('div',{class:'item'},h('div',{class:'nm'},h('div',null,MEALS[i.meal]+': '+i.name),h('div',{class:'mx'},fmt(i.kcal)+' kcal · đạm '+fmt(i.p,1))))))));
   });
@@ -878,7 +885,7 @@ function buildStatic(){
     const name=$('#m-name').value.trim(),day=state.days[ui.date],items=(day&&day.items)||[];
     if(!name){toast('Đặt tên cho thực đơn.');return;}
     if(!items.length){toast('Ngày này chưa có món nào để lưu.');return;}
-    const o={id:newId(),name:name.slice(0,40),auto:true,targetAt:calc(P()).kcal,items:items.map(i=>({meal:i.meal==null?0:i.meal,name:i.name,kcal:i.kcal,p:i.p,f:i.f,c:i.c}))};
+    const o={id:newId(),name:name.slice(0,40),auto:true,targetAt:calc(PW()).kcal,items:items.map(i=>({meal:i.meal==null?0:i.meal,name:i.name,kcal:i.kcal,p:i.p,f:i.f,c:i.c}))};
     state.menus[o.id]=o;persist('menus',o.id,o);$('#m-name').value='';renderMenus();toast('Đã lưu thực đơn “'+o.name+'”.');
   });
   $('#w-date').value=todayStr();
@@ -956,7 +963,7 @@ function qtyName(k,fd,q,f){
   const i=FINFO[k];return i[0]+' '+q+' '+i[1]+' (~'+fmt(i[2]*q)+' '+i[3]+')';
 }
 function tplPlan(src,date){
-  const target=calc(P()).kcal,pork=src==='tpl-heo'||(src==='tpl-mix'&&parse(date).getDate()%2===0);
+  const target=calc(PW()).kcal,pork=src==='tpl-heo'||(src==='tpl-mix'&&parse(date).getDate()%2===0);
   const swap=k=>pork?({ck150:'pk150',ck100:'pk100'}[k]||k):k;
   const base=[[0,[['egg',3],['rice',1],['tom',1]]],[1,[['ck150',1],['rice',1],['cuc',1],['oil',1]]],[2,[['ban',1]]],[3,[['ck100',1],['tuna',1],['egg',1],['rice',1],['tom',1],['car',1],['oil',1]]]];
   let fixed=0,sc=0;
@@ -975,7 +982,7 @@ function renderDayPlan(){
   const box=$('#dayplan');
   if(box.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')return;
   box.textContent='';
-  const src=(state.settings&&state.settings.src)||'tpl-ga',pl=planFor(ui.date),tg=calc(P()).kcal;
+  const src=(state.settings&&state.settings.src)||'tpl-ga',pl=planFor(ui.date),tg=calc(PW()).kcal;
   const sel=h('select',{id:'plan-src','aria-label':'Thực đơn dùng cho kế hoạch',onchange:e=>{if(!guard())return;state.settings=Object.assign({},state.settings,{src:e.target.value});persist('settings',null,state.settings);render();}},
     h('option',{value:'tpl-ga'},'Thực đơn mẫu, thịt gà'),h('option',{value:'tpl-heo'},'Thực đơn mẫu, thịt heo'),h('option',{value:'tpl-mix'},'Thực đơn mẫu, đổi gà heo mỗi ngày'),
     Object.values(state.menus).filter(m=>m&&m.items).sort((a,b)=>a.name<b.name?-1:1).map(m=>h('option',{value:m.id},m.name)));
@@ -1013,7 +1020,7 @@ function shopRows(){
     rows.push({n:'Cà rốt',a:days+' củ',t:'1 củ mỗi ngày'});
     rows.push({n:'Chuối',a:days+' quả',t:'1 quả mỗi ngày'});
     rows.push({n:'Dầu lạc',a:fmt(2*days*5)+' ml',t:'2 muỗng cà phê mỗi ngày'});
-    $('#shop-note').textContent='Khẩu phần ×'+(Math.round(f*100)/100)+' so với thực đơn mẫu (mục tiêu '+fmt(calc(P()).kcal)+' kcal). Thịt tính khối lượng sống (chín nhẹ đi khoảng 25%), gạo tính gạo sống (nấu ra khoảng 2,6 lần).';
+    $('#shop-note').textContent='Khẩu phần ×'+(Math.round(f*100)/100)+' so với thực đơn mẫu (mục tiêu '+fmt(calc(PW()).kcal)+' kcal). Thịt tính khối lượng sống (chín nhẹ đi khoảng 25%), gạo tính gạo sống (nấu ra khoảng 2,6 lần).';
   }else{
     const m=state.menus[src];if(!m)return rows;
     const f=menuFactor(m),agg={};
@@ -1032,6 +1039,11 @@ function renderShop(){
     sel.value=[].some.call(sel.options,o=>o.value===keep)?keep:'tpl';
   }
   $('#shop-meatw').style.display=sel.value==='tpl'?'':'none';
+  const cw=curWeight(),tg=calc(PW()),st=$('#shop-status');st.textContent='';
+  const ago=cw.date?Math.round((parse(todayStr())-parse(cw.date))/864e5):null;
+  st.append(h('div',null,'Tính theo cân nặng '+fmt(cw.kg,1)+' kg ('+(cw.date?'lần cân '+dm(cw.date)+(ago>0?', cách '+ago+' ngày':', hôm nay'):'chưa có lần cân, dùng cân trong hồ sơ')+')'),
+    h('div',null,'Mục tiêu mỗi ngày: '+fmt(tg.kcal)+' kcal, đạm '+fmt(tg.p)+' g, béo '+fmt(tg.f)+' g, tinh bột '+fmt(tg.c)+' g'));
+  if(ago==null||ago>=6)st.append(h('div',{style:'margin-top:4px'},'Nên cân lại sáng nay trước khi đi chợ để khẩu phần sát với cân hiện tại. ',h('a',{href:'#can-nang',style:'color:var(--accent);font-weight:600'},'Ghi cân nặng')));
   const box=$('#shop-list');box.textContent='';
   shopRows().forEach(r=>box.append(h('label',{class:'check',style:'margin:0;color:inherit;font-size:inherit'},h('input',{type:'checkbox'}),
     h('span',{style:'flex:1'},h('div',{class:'en'},r.n),r.t?h('div',{class:'small muted'},r.t):null),h('span',{class:'num',style:'font-size:20px'},r.a))));
