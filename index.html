@@ -619,8 +619,9 @@ function renderForecast(){
   if(!ui.fcTouched&&document.activeElement!==ti)ti.value=p.targetKg||'';
   const tg=parseFloat(ti.value);
   let adh=parseFloat($('#fc-adh').value)/100;if(!(adh>=0.5&&adh<=1))adh=0.9;
+  const hm=p.heightCm/100,marks=[25,23,22,21].map(b=>Math.round(b*hm*hm)).filter((v,i,a)=>v<start&&a.indexOf(v)===i); // mốc theo BMI 25, 23, 22, 21 của chiều cao
   const chips=$('#fc-chips');chips.textContent='';
-  [66,63,60,58].forEach(v=>chips.append(h('button',{type:'button','aria-pressed':String(tg===v),onclick:()=>{ti.value=v;ui.fcTouched=true;renderForecast();}},v+' kg')));
+  marks.forEach(v=>chips.append(h('button',{type:'button','aria-pressed':String(tg===v),onclick:()=>{ti.value=v;ui.fcTouched=true;renderForecast();}},v+' kg')));
   const out=$('#fc-out');out.textContent='';
   if(!(tg>=40)){out.append(h('p',{class:'muted'},'Nhập cân mục tiêu từ 40 kg.'));return;}
   if(tg>=start){out.append(h('p',{class:'muted'},'Cân mục tiêu phải thấp hơn cân hiện tại ('+fmt(start,1)+' kg).'));return;}
@@ -630,15 +631,15 @@ function renderForecast(){
   const warn=!!(r&&r.last<bTg);
   out.append(h('div',{class:'tile'},
     r?[h('div',{class:'num'},fmt(r.weeks,1)+' tuần'),h('div',null,'Khoảng '+fullDate(addDays(sd,Math.round(r.weeks*7)))),
-       h('div',{class:'small muted'},'Giảm trung bình '+fmt((start-tg)/r.weeks,2)+' kg mỗi tuần'),
+       h('div',{class:'small muted'},'BMI lúc đạt mục tiêu: '+fmt(tg/(hm*hm),1)),h('div',{class:'small muted'},'Giảm trung bình '+fmt((start-tg)/r.weeks,2)+' kg mỗi tuần'),
        h('div',{class:'small muted'},'Ăn '+fmt(r.first)+(Math.abs(r.last-r.first)>5?' → '+fmt(r.last):'')+' kcal mỗi ngày (tính lại theo cân mới, thiếu hụt '+fmt(p.deficit)+' kcal)')]
       :h('div',{class:'muted'},'Không đạt được trong 3 năm với mức ăn này.')));
-  const marks=[66,63,60,58].filter(v=>v<start);
   if(marks.length){
     out.append(h('div',{class:'tw',style:'margin-top:10px'},h('table',null,
       h('thead',null,h('tr',null,['Mốc','Thời gian dự kiến'].map(x=>h('th',null,x)))),
-      h('tbody',null,marks.map(v=>{const q=simulate(start,v,p,fn,adh);return h('tr',null,h('td',null,v+' kg'),h('td',null,q?fmt(q.weeks,1)+' tuần · '+fullDate(addDays(sd,Math.round(q.weeks*7))):'–'));})))));
+      h('tbody',null,marks.map(v=>{const q=simulate(start,v,p,fn,adh);return h('tr',null,h('td',null,v+' kg (BMI '+fmt(v/(hm*hm),1)+')'),h('td',null,q?fmt(q.weeks,1)+' tuần · '+fullDate(addDays(sd,Math.round(q.weeks*7))):'–'));})))));
   }
+  if(tg/(hm*hm)<18.5)out.append(h('p',{class:'hint'},'Cân mục tiêu này ứng với BMI '+fmt(tg/(hm*hm),1)+', dưới mức bình thường (18,5). Không nên giảm tới đó.'));
   if(warn)out.append(h('p',{class:'hint'},'Ở cân mục tiêu này, mức ăn thấp hơn BMR ('+fmt(bTg)+' kcal). Không nên ăn thấp như vậy, nên giảm thiếu hụt hoặc chọn mốc cao hơn.'));
   out.append(h('p',{class:'hint'},'Vòng eo mục tiêu: dưới '+fmt(p.heightCm*0.5)+' cm (nửa chiều cao). Nhìn vòng eo và gương nhiều hơn số cân.'));
   out.append(h('p',{class:'small muted'},'Đây là dự báo theo công thức (7.700 kcal ≈ 1 kg), không phải cam kết. Tuần đầu thường giảm nhanh vì nước, các tuần sau chậm dần. Tập tạ có thể tăng cơ nên cân giảm chậm hơn trong khi vòng eo vẫn giảm. Nên cân và cập nhật lại sau mỗi 4 tuần.'));
