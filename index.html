@@ -283,6 +283,7 @@ summary{cursor:pointer;font-weight:600}
         <div id="shop-meatw"><label for="shop-meat">Loại thịt</label><select id="shop-meat"><option value="ga">Ức gà</option><option value="heo">Thăn heo nạc</option><option value="mix">Nửa gà, nửa heo</option></select></div>
         <div><label for="shop-days">Số ngày nấu</label><input type="number" id="shop-days" min="1" max="14" value="7" inputmode="numeric"></div>
       </div>
+      <div class="row" style="margin:10px 0"><span class="small muted">Đã có sẵn ở nhà, không cần mua:</span><label style="display:flex;gap:6px;align-items:center;margin:0;color:inherit;font-size:15px"><input type="checkbox" id="have-rice"> Gạo</label><label style="display:flex;gap:6px;align-items:center;margin:0;color:inherit;font-size:15px"><input type="checkbox" id="have-oil"> Dầu lạc</label></div>
       <div class="hint small" id="shop-status"></div>
       <p class="hint small" id="shop-note"></p>
       <div id="shop-list"></div>
@@ -925,6 +926,11 @@ function buildStatic(){
     Object.keys(o.weights||{}).forEach(k=>{const w=o.weights[k];if(DRE.test(k)&&w&&isFinite(w.kg)){state.weights[k]=w;persist('weights',k,w);n++;}});
     render();toast('Đã nhập '+n+' mục, mục cũ trùng ngày hoặc tên bị ghi đè.');
   });
+  [['rice','#have-rice'],['oil','#have-oil']].forEach(a=>$(a[1]).addEventListener('change',e=>{
+    if(!guard()){renderShop();return;}
+    const hv=Object.assign({rice:haveOf('rice'),oil:haveOf('oil')},{[a[0]]:e.target.checked});
+    state.settings=Object.assign({},state.settings,{have:hv});persist('settings',null,state.settings);renderShop();
+  }));
   ['#shop-src','#shop-meat','#shop-days'].forEach(q=>$(q).addEventListener('input',renderShop));
   $('#shop-copy').addEventListener('click',()=>{
     const txt='Đi chợ ('+(parseInt($('#shop-days').value,10)||7)+' ngày):\n'+shopRows().map(r=>'- '+r.n+': '+r.a).join('\n');
@@ -1009,6 +1015,7 @@ function renderDayPlan(){
     h('div',{class:'row',style:'margin-top:12px;justify-content:space-between'},h('span',{class:'muted small'},'Tổng gợi ý '+fmt(total)+' kcal'),h('button',{class:'btn small',type:'button',onclick:()=>addItems([].concat.apply([],pl.meals.map(m=>m.items)))},'Thêm cả ngày')));
 }
 /* ---------- đi chợ ---------- */
+const haveOf=k=>{const h=state.settings&&state.settings.have;return h?!!h[k]:true;}; // mặc định: gạo và dầu ăn đã có sẵn
 function shopRows(){
   const days=Math.min(14,Math.max(1,parseInt($('#shop-days').value,10)||7)),src=$('#shop-src').value,rows=[];
   const gstr=g=>g>=1000?fmt(g/1000,2)+' kg':fmt(g)+' g';
@@ -1021,9 +1028,9 @@ function shopRows(){
     if(dGa){const c=sum(pg,['ck150','ck100']);rows.push({n:'Ức gà sống',a:gstr(raw(c*dGa)),t:c+' g chín mỗi ngày, '+dGa+' ngày'});}
     if(dHeo){const c=sum(ph,['pk150','pk100']);rows.push({n:'Thăn heo nạc sống',a:gstr(raw(c*dHeo)),t:c+' g chín mỗi ngày, '+dHeo+' ngày'});}
     const rc=sum(pg,['rice']);
-    rows.push({n:'Gạo',a:gstr(Math.ceil(rc*days/2.6/50)*50),t:Math.round(rc/3/5)*5+' g cơm chín mỗi bữa, 3 bữa mỗi ngày'});
+    if(!haveOf('rice'))rows.push({n:'Gạo',a:gstr(Math.ceil(rc*days/2.6/50)*50),t:Math.round(rc/3/5)*5+' g cơm chín mỗi bữa, 3 bữa mỗi ngày'});
     const cnt=(k,u)=>{const q=pg[k]?pg[k].q:0;if(q)rows.push({n:FINFO[k][0],a:(u==='g'?gstr(q*FINFO[k][2]*days):u==='ml'?fmt(q*FINFO[k][2]*days)+' ml':fmt(q*days)+' '+u),t:fmt(q)+' '+FINFO[k][1]+' mỗi ngày'});};
-    cnt('egg','quả');cnt('tuna','hộp');cnt('basa','g');cnt('shr','g');cnt('tom','quả');cnt('cuc','quả');cnt('car','củ');cnt('ban','quả');cnt('oil','ml');
+    cnt('egg','quả');cnt('tuna','hộp');cnt('basa','g');cnt('shr','g');cnt('tom','quả');cnt('cuc','quả');cnt('car','củ');cnt('ban','quả');if(!haveOf('oil'))cnt('oil','ml');
     const tg=calc(PW()).kcal;
     $('#shop-note').textContent='Khẩu phần ×'+(Math.round(tplPlan('tpl-ga',todayStr()).f*100)/100)+' so với thực đơn mẫu (mục tiêu '+fmt(tg)+' kcal). Món đạm thay cá ngừ: '+SUBS[sub]+' (đổi ở mục Hôm nay). Thịt tính khối lượng sống (chín nhẹ đi khoảng 25%), gạo tính gạo sống (nấu ra khoảng 2,6 lần).';
   }else{
@@ -1036,6 +1043,7 @@ function shopRows(){
   return rows;
 }
 function renderShop(){
+  $('#have-rice').checked=haveOf('rice');$('#have-oil').checked=haveOf('oil');
   const sel=$('#shop-src');
   if(document.activeElement!==sel){
     const keep=sel.value||'tpl';sel.textContent='';
