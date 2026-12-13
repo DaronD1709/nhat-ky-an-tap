@@ -3,10 +3,17 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="theme-color" content="#0d7a6f">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Ăn tập">
 <title>Nhật ký ăn tập</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<script>try{var th=localStorage.getItem('nhat-ky-theme');if(th==='light'||th==='dark')document.documentElement.setAttribute('data-theme',th);}catch(e){}</script>
 <style>
 /* Layout idea: a gym logbook, one narrow column, big condensed numerals, one teal accent. */
 :root{
@@ -130,7 +137,7 @@ summary{cursor:pointer;font-weight:600}
 <div class="wrap">
   <header>
     <div><h1>Nhật ký ăn tập</h1><div class="muted small" id="hello"></div></div>
-    <span class="chip" id="status">Đang tải…</span>
+    <span class="row" style="flex-wrap:nowrap"><button class="btn ghost small" type="button" id="theme" aria-label="Đổi giao diện sáng tối"></button><span class="chip" id="status">Đang tải…</span></span>
   </header>
   <div class="banner" id="localbanner" hidden>Dữ liệu đang lưu tạm trong trình duyệt này, mở trên máy khác sẽ không thấy. Mở trang này khi đã đăng nhập Claude để lưu lâu dài.</div>
   <nav class="tabs" role="tablist" aria-label="Mục">
@@ -800,7 +807,19 @@ function dateField(id,label,empty,clearable){
     document.addEventListener('mousedown',outside,true);document.addEventListener('keydown',esc);
   });
 }
+function initTheme(){
+  const b=$('#theme'),root=document.documentElement,L={auto:'Tự động',light:'Sáng',dark:'Tối'};
+  const cur=()=>root.getAttribute('data-theme')||'auto';
+  const show=()=>{b.textContent=L[cur()];};show();
+  b.addEventListener('click',()=>{
+    const n={auto:'light',light:'dark',dark:'auto'}[cur()];
+    if(n==='auto')root.removeAttribute('data-theme');else root.setAttribute('data-theme',n);
+    try{if(n==='auto')localStorage.removeItem('nhat-ky-theme');else localStorage.setItem('nhat-ky-theme',n);}catch(e){}
+    show();
+  });
+}
 function buildStatic(){
+  initTheme();
   dateField('d-input','Chọn ngày','Chọn ngày');
   dateField('w-date','Ngày cân','Chọn ngày');
   dateField('p-tdate','Ngày mục tiêu','Chưa chọn',true);
