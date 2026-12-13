@@ -973,11 +973,11 @@ function renderDayPlan(){
   if(box.contains(document.activeElement)&&document.activeElement.tagName==='SELECT')return;
   box.textContent='';
   const src=(state.settings&&state.settings.src)||'tpl-ga',pl=planFor(ui.date),tg=calc(PW()).kcal;
-  const sel=h('select',{id:'plan-src','aria-label':'Thực đơn dùng cho kế hoạch',onchange:e=>{if(!guard())return;state.settings=Object.assign({},state.settings,{src:e.target.value});persist('settings',null,state.settings);render();}},
+  const sel=h('select',{id:'plan-src','aria-label':'Thực đơn dùng cho kế hoạch',onchange:e=>{e.target.blur();if(!guard())return;state.settings=Object.assign({},state.settings,{src:e.target.value});persist('settings',null,state.settings);render();}},
     h('option',{value:'tpl-ga'},'Thực đơn mẫu, thịt gà'),h('option',{value:'tpl-heo'},'Thực đơn mẫu, thịt heo'),h('option',{value:'tpl-mix'},'Thực đơn mẫu, đổi gà heo mỗi ngày'),
     Object.values(state.menus).filter(m=>m&&m.items).sort((a,b)=>a.name<b.name?-1:1).map(m=>h('option',{value:m.id},m.name)));
   sel.value=[].some.call(sel.options,o=>o.value===src)?src:'tpl-ga';
-  const sub=h('select',{'aria-label':'Món đạm thay cá ngừ hộp',onchange:e=>{if(!guard())return;state.settings=Object.assign({},state.settings,{sub:e.target.value});persist('settings',null,state.settings);render();}},Object.keys(SUBS).map(k=>h('option',{value:k},'Món đạm bữa tối: '+SUBS[k])));
+  const sub=h('select',{'aria-label':'Món đạm thay cá ngừ hộp',onchange:e=>{e.target.blur();if(!guard())return;state.settings=Object.assign({},state.settings,{sub:e.target.value});persist('settings',null,state.settings);render();}},Object.keys(SUBS).map(k=>h('option',{value:k},'Món đạm bữa tối: '+SUBS[k])));
   sub.value=subOf();sub.style.marginTop='8px';
   const eaten=i=>((state.days[ui.date]&&state.days[ui.date].items)||[]).filter(x=>(x.meal==null?0:x.meal)===i).reduce((a,x)=>a+(x.kcal||0),0);
   const total=pl.meals.reduce((a,m)=>a+m.items.reduce((b,x)=>b+x.kcal,0),0);
