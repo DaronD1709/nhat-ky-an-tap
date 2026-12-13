@@ -304,7 +304,6 @@ summary{cursor:pointer;font-weight:600}
         <div><label for="p-height">Chiều cao (cm)</label><input type="number" id="p-height" min="120" max="230" step="0.5" inputmode="decimal"></div>
         <div><label for="p-weight">Cân nặng hiện tại (kg)</label><input type="number" id="p-weight" min="30" max="250" step="0.1" inputmode="decimal"></div>
         <div><label for="p-target">Cân mục tiêu (kg)</label><input type="number" id="p-target" min="30" max="250" step="0.1" inputmode="decimal"></div>
-        <div class="wide"><label>Ngày mục tiêu</label><input type="hidden" id="p-tdate"></div>
         <div class="wide"><button class="btn" type="submit">Lưu hồ sơ</button></div>
       </form>
     </div>
@@ -554,7 +553,7 @@ function drawChart(){
   const box=$('#chart');box.textContent='';
   const p=P();
   const ws=Object.values(state.weights).filter(w=>w&&w.kg).sort((a,b)=>a.date<b.date?-1:1);
-  $('#goalline').textContent=p.targetKg?('Mục tiêu '+fmt(p.targetKg,1)+' kg'+(p.targetDate?' trước '+dm(p.targetDate)+'/'+p.targetDate.slice(0,4):'')+(ws.length?' · hiện '+fmt(ws[ws.length-1].kg,1)+' kg, còn '+fmt(Math.max(0,ws[ws.length-1].kg-p.targetKg),1)+' kg':'')):'';
+  $('#goalline').textContent=p.targetKg?('Mục tiêu '+fmt(p.targetKg,1)+' kg'+(ws.length?' · hiện '+fmt(ws[ws.length-1].kg,1)+' kg, còn '+fmt(Math.max(0,ws[ws.length-1].kg-p.targetKg),1)+' kg':'')):'';
   if(ws.length<2){box.append(h('p',{class:'muted'},'Cần ít nhất 2 lần cân để vẽ biểu đồ.'));return;}
   const W=640,H=240,l=44,r=16,t=14,b=30;
   const t0=parse(ws[0].date).getTime(),t1=parse(ws[ws.length-1].date).getTime(),span=Math.max(t1-t0,86400000);
@@ -717,14 +716,14 @@ function renderPlan(){
 /* ---------- vẽ: hồ sơ ---------- */
 function formVals(){
   const g=id=>parseFloat($('#'+id).value);
-  return Object.assign({name:$('#p-name').value.trim().slice(0,40),sex:$('#p-sex').value,age:g('p-age'),heightCm:g('p-height'),weightKg:g('p-weight'),targetKg:g('p-target'),targetDate:$('#p-tdate').value},CX,{activity:ACT[perWeek()]});
+  return Object.assign({name:$('#p-name').value.trim().slice(0,40),sex:$('#p-sex').value,age:g('p-age'),heightCm:g('p-height'),weightKg:g('p-weight'),targetKg:g('p-target')},CX,{activity:ACT[perWeek()]});
 }
 function populateProfile(){
   const f=$('#pform');if(f.contains(document.activeElement)&&document.activeElement!==document.body)return;
   const p=P();
   $('#p-name').value=p.name||'';
   $('#p-sex').value=p.sex;$('#p-age').value=p.age;$('#p-height').value=p.heightCm;$('#p-weight').value=p.weightKg;
-  $('#p-target').value=p.targetKg||'';$('#p-tdate').value=p.targetDate||'';
+  $('#p-target').value=p.targetKg||'';
   $('#profnote').textContent=state.profile?'Đã lưu. Sửa số nào cần đổi rồi bấm Lưu hồ sơ.':'Đang hiện số mặc định. Hãy nhập số của bạn rồi bấm Lưu hồ sơ.';
 }
 function renderCalc(){
@@ -841,7 +840,6 @@ function buildStatic(){
   initTheme();
   dateField('d-input','Chọn ngày','Chọn ngày');
   dateField('w-date','Ngày cân','Chọn ngày');
-  dateField('p-tdate','Ngày mục tiêu','Chưa chọn',true);
   $('#d-input').addEventListener('change',e=>{if(e.target.value){ui.date=e.target.value;renderToday();}});
   $('#d-prev').addEventListener('click',()=>{ui.date=addDays(ui.date,-1);renderToday();});
   $('#d-next').addEventListener('click',()=>{ui.date=addDays(ui.date,1);renderToday();});
@@ -939,7 +937,7 @@ function buildStatic(){
     e.preventDefault();if(!guard())return;
     const v=formVals();
     if(!(v.age>=14&&v.age<=90&&v.heightCm>=120&&v.heightCm<=230&&v.weightKg>=30&&v.weightKg<=250&&(v.activity==='auto'||v.activity>0)&&v.deficit>=0&&v.proteinPerKg>0&&v.fatPerKg>0)){toast('Kiểm tra lại tuổi, chiều cao, cân nặng và các mục khác.');return;}
-    if(!(v.targetKg>0))delete v.targetKg;if(!v.targetDate)delete v.targetDate;
+    if(!(v.targetKg>0))delete v.targetKg;
     state.profile=v;persist('profile',null,v);
     populateProfile();render();toast('Đã lưu hồ sơ.');
   });
