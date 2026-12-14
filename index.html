@@ -386,17 +386,17 @@ const TEMPLATES=[
 
 /* ---------- lịch tập ---------- */
 const SESS={
-  A:{name:'Full body A',gym:true,ex:[['Leg press','3 × 10–12','Chân đặt cao, hạ vừa tầm, lưng dán ghế không cong'],['Incline smith machine press','3 × 8–10','Ngực trên, tay cầm thoải mái cổ tay'],['Lat pulldown','3 × 10–12','Lưng xô, kéo khuỷu xuống sườn'],['Lateral raise machine','3 × 12–15','Vai giữa, ưu tiên dáng chữ V'],['Hip thrust machine hoặc Glute kickback machine','3 × 12','Mông'],['Preacher curl machine','2 × 12','Tay trước, ghép liền với bài dưới'],['Triceps extension machine','2 × 12','Tay sau']]},
+  A:{name:'Full body A',gym:true,ex:[['Horizontal leg press','3 × 10–12','Chân đặt cao, hạ vừa tầm, lưng dưới dán ghế, không khóa gối'],['Incline smith machine press','3 × 8–10','Ngực trên, tay cầm thoải mái cổ tay'],['Lat pulldown','3 × 10–12','Lưng xô, kéo khuỷu xuống sườn'],['Lateral raise machine','3 × 12–15','Vai giữa, ưu tiên dáng chữ V'],['Hip thrust machine hoặc Glute kickback machine','3 × 12','Mông'],['Preacher curl machine','2 × 12','Tay trước, ghép liền với bài dưới'],['Triceps extension machine','2 × 12','Tay sau']]},
   B:{name:'Full body B',gym:true,ex:[['Lying leg curl machine','3 × 10–12','Đùi sau'],['Iso lateral row machine','3 × 10–12','Lưng dày, ngực tì đệm, tránh dùng lưng dưới'],['Pec deck','3 × 12','Ngực, kẹp chậm'],['Leg extension machine','2 × 12–15','Đùi trước'],['Chest-supported lateral raise','3 × 12–15','Tạ đơn nhẹ, ngực tì ghế dốc, nếu đau cổ tay thì dùng máy'],['Preacher curl machine','2 × 12','Tay trước, ghép liền với bài dưới'],['Triceps extension machine','2 × 12','Tay sau']]},
   push:{name:'Push',gym:true,ex:[['Seated chest press machine','3 × 10–12','Ép ngực máy ngồi'],['Pec deck','3 × 12','Ép ngực kẹp'],['Seated shoulder press machine','3 × 10–12','Đẩy vai máy ngồi'],['Lateral raise machine','3 × 12–15','Nâng vai ngang'],['Triceps extension machine','3 × 12','Tay sau'],['Pallof press','2 × 10 mỗi bên','Cáp chống xoay thân']]},
   pull:{name:'Pull',gym:true,ex:[['Lat pulldown','3 × 10–12','Kéo xà cao, kéo trước ngực'],['Chest-supported row machine','3 × 10–12','Chèo thuyền máy tựa ngực'],['Reverse pec deck','3 × 12–15','Vai sau'],['Cable face pull','2 × 15','Kéo cáp về mặt'],['Biceps curl machine','3 × 12','Tay trước'],['Pallof press','2 × 10 mỗi bên','Cáp chống xoay thân']]},
-  leg:{name:'Leg',gym:true,ex:[['Leg press','3 × 12','Đạp đùi máy'],['Seated leg curl machine','3 × 12','Gập chân ngồi'],['Leg extension machine','3 × 12','Duỗi chân'],['Hip thrust machine hoặc Glute kickback machine','3 × 12','Máy đẩy hông hoặc đạp mông'],['Seated calf raise machine','3 × 15','Nâng gót ngồi'],['Pallof press','2 × 10 mỗi bên','Cáp chống xoay thân']]},
+  leg:{name:'Leg',gym:true,ex:[['Horizontal leg press','3 × 12','Đạp đùi máy ngang, lưng dưới dán ghế'],['Seated leg curl machine','3 × 12','Gập chân ngồi'],['Leg extension machine','3 × 12','Duỗi chân'],['Hip thrust machine hoặc Glute kickback machine','3 × 12','Máy đẩy hông hoặc đạp mông'],['Seated calf raise machine','3 × 15','Nâng gót ngồi'],['Pallof press','2 × 10 mỗi bên','Cáp chống xoay thân']]},
   walk:{name:'Đi bộ 30–40 phút',gym:false,ex:[]},
   walklong:{name:'Đi bộ dài 45–60 phút hoặc bơi',gym:false,ex:[]},
   rest:{name:'Nghỉ',gym:false,ex:[]}
 };
 const ALT={ // bài thay thế khi phòng không có máy hoặc không tập được bài gốc
-'Leg press':'Hack squat machine, hoặc Leg extension kèm Leg curl',
+'Horizontal leg press':'Leg press 45°, hoặc Hack squat machine',
 'Incline smith machine press':'Seated chest press machine, hoặc Incline dumbbell press tạ nhẹ',
 'Lat pulldown':'Assisted pull-up machine, hoặc Straight-arm cable pulldown',
 'Lateral raise machine':'Chest-supported lateral raise, hoặc Cable lateral raise',
@@ -408,7 +408,7 @@ const ALT={ // bài thay thế khi phòng không có máy hoặc không tập đ
 'Iso lateral row machine':'Chest-supported row machine, hoặc Seated cable row',
 'Chest-supported row machine':'Iso lateral row machine, hoặc Seated cable row',
 'Pec deck':'Seated chest press machine, hoặc Cable fly',
-'Leg extension machine':'Leg press đặt chân thấp, hoặc Hack squat machine',
+'Leg extension machine':'Horizontal leg press đặt chân thấp, hoặc Hack squat machine',
 'Chest-supported lateral raise':'Lateral raise machine, hoặc Cable lateral raise',
 'Seated chest press machine':'Incline smith machine press, hoặc Pec deck',
 'Seated shoulder press machine':'Smith machine shoulder press, hoặc Dumbbell shoulder press ngồi',
