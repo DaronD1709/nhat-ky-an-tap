@@ -168,17 +168,17 @@ summary{cursor:pointer;font-weight:600}
       <h3 style="margin-top:12px">Món nhanh</h3>
       <div class="row" style="margin-bottom:8px">
         <label for="qty" style="margin:0">Số lượng</label>
-        <input type="number" id="qty" value="1" min="0.5" step="0.5" style="width:80px">
+        <input type="text" inputmode="decimal" id="qty" value="1" min="0.5" step="0.5" style="width:80px">
       </div>
       <div class="foods" id="foods"></div>
       <h3 style="margin-top:12px">Món khác</h3>
       <p class="muted small">Điền số cho một khẩu phần (vd Bún bò 1 tô). Bấm Lưu vào kho để món hiện trong Món nhanh, dùng lần sau một chạm.</p>
       <form id="cform" class="fields f3">
         <div class="wide"><label for="c-name">Tên món</label><input type="text" id="c-name" maxlength="80" autocomplete="off"></div>
-        <div><label for="c-k">kcal</label><input type="number" id="c-k" min="0" step="1" inputmode="decimal"></div>
-        <div><label for="c-p">Đạm (g)</label><input type="number" id="c-p" min="0" step="0.1" inputmode="decimal"></div>
-        <div><label for="c-f">Béo (g)</label><input type="number" id="c-f" min="0" step="0.1" inputmode="decimal"></div>
-        <div><label for="c-c">Tinh bột (g)</label><input type="number" id="c-c" min="0" step="0.1" inputmode="decimal"></div>
+        <div><label for="c-k">kcal</label><input type="text" inputmode="decimal" id="c-k" min="0" step="1"></div>
+        <div><label for="c-p">Đạm (g)</label><input type="text" inputmode="decimal" id="c-p" min="0" step="0.1"></div>
+        <div><label for="c-f">Béo (g)</label><input type="text" inputmode="decimal" id="c-f" min="0" step="0.1"></div>
+        <div><label for="c-c">Tinh bột (g)</label><input type="text" inputmode="decimal" id="c-c" min="0" step="0.1"></div>
         <div class="wide row"><button class="btn" type="submit" id="c-add">Thêm</button><button class="btn ghost" type="button" id="c-save">Lưu vào kho món của tôi</button></div>
       </form>
     </div>
@@ -205,8 +205,8 @@ summary{cursor:pointer;font-weight:600}
       <p class="muted small">Cân buổi sáng, sau khi đi vệ sinh, trước khi ăn, cùng một cái cân. Cân 3–4 sáng mỗi tuần, trang sẽ lấy trung bình.</p>
       <form id="wform" class="fields f3">
         <div><label>Ngày</label><input type="hidden" id="w-date"></div>
-        <div><label for="w-kg">Cân nặng (kg)</label><input type="number" id="w-kg" min="30" max="250" step="0.1" inputmode="decimal"></div>
-        <div><label for="w-waist">Vòng eo (cm)</label><input type="number" id="w-waist" min="40" max="200" step="0.5" inputmode="decimal"></div>
+        <div><label for="w-kg">Cân nặng (kg)</label><input type="text" inputmode="decimal" id="w-kg" min="30" max="250" step="0.1"></div>
+        <div><label for="w-waist">Vòng eo (cm)</label><input type="text" inputmode="decimal" id="w-waist" min="40" max="200" step="0.5"></div>
         <div class="wide"><label for="w-note">Ghi chú (đau lưng, cổ tay, mệt, ngủ…)</label><input type="text" id="w-note" maxlength="200" autocomplete="off"></div>
         <div class="wide"><button class="btn" type="submit">Lưu lần cân</button></div>
       </form>
@@ -222,7 +222,7 @@ summary{cursor:pointer;font-weight:600}
       <h2>Dự báo</h2>
       <p class="muted small" id="fc-from"></p>
       <div class="fields">
-        <div><label for="fc-target">Cân mục tiêu (kg)</label><input type="number" id="fc-target" min="40" max="250" step="0.5" inputmode="decimal"></div>
+        <div><label for="fc-target">Cân mục tiêu (kg)</label><input type="text" inputmode="decimal" id="fc-target" min="40" max="250" step="0.5"></div>
         <div><label for="fc-adh">Ăn đúng kế hoạch (%)</label><input type="number" id="fc-adh" min="50" max="100" step="5" value="90" inputmode="numeric"></div>
       </div>
       <div class="chips" id="fc-chips" style="margin:10px 0" role="group" aria-label="Mốc cân gợi ý"></div>
@@ -300,9 +300,9 @@ summary{cursor:pointer;font-weight:600}
         <div class="wide"><label for="p-name">Tên của bạn</label><input type="text" id="p-name" maxlength="40" autocomplete="name"></div>
         <div><label for="p-sex">Giới tính</label><select id="p-sex"><option value="m">Nam</option><option value="f">Nữ</option></select></div>
         <div><label for="p-age">Tuổi</label><input type="number" id="p-age" min="14" max="90" step="1" inputmode="numeric"></div>
-        <div><label for="p-height">Chiều cao (cm)</label><input type="number" id="p-height" min="120" max="230" step="0.5" inputmode="decimal"></div>
-        <div><label for="p-weight">Cân nặng hiện tại (kg)</label><input type="number" id="p-weight" min="30" max="250" step="0.1" inputmode="decimal"></div>
-        <div><label for="p-target">Cân mục tiêu (kg)</label><input type="number" id="p-target" min="30" max="250" step="0.1" inputmode="decimal"></div>
+        <div><label for="p-height">Chiều cao (cm)</label><input type="text" inputmode="decimal" id="p-height" min="120" max="230" step="0.5"></div>
+        <div><label for="p-weight">Cân nặng hiện tại (kg)</label><input type="text" inputmode="decimal" id="p-weight" min="30" max="250" step="0.1"></div>
+        <div><label for="p-target">Cân mục tiêu (kg)</label><input type="text" inputmode="decimal" id="p-target" min="30" max="250" step="0.1"></div>
         <div class="wide"><button class="btn" type="submit">Lưu hồ sơ</button></div>
       </form>
     </div>
@@ -342,6 +342,7 @@ const monday=s=>addDays(s,-dow(s));
 const dm=s=>{const d=parse(s);return pad(d.getDate())+'/'+pad(d.getMonth()+1);};
 const DN=['Thứ 2','Thứ 3','Thứ 4','Thứ 5','Thứ 6','Thứ 7','Chủ nhật'];
 const r1=n=>Math.round(n*10)/10;
+const pf=v=>parseFloat(String(v).replace(',','.'));
 const fmt=(n,dp)=>Number(n).toLocaleString('vi-VN',{maximumFractionDigits:dp==null?0:dp});
 const todayStr=()=>ymd(new Date());
 const newId=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,6);
@@ -508,7 +509,7 @@ function renderToday(){
 }
 function renderWorkout(){
   const box=$('#workout');
-  if(box.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'&&document.activeElement.type==='number')return;
+  if(box.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'&&(document.activeElement.type==='number'||document.activeElement.inputMode==='decimal'))return;
   box.textContent='';
   const sid=sessionFor(ui.date),S=SESS[sid],day=state.days[ui.date]||{};
   box.append(h('h2',null,DN[dow(ui.date)]+': '+S.name));
@@ -617,7 +618,7 @@ function renderForecast(){
   $('#fc-from').textContent='Tính từ '+fmt(start,1)+' kg ('+(lw?'lần cân '+dm(sd):'cân nặng trong hồ sơ, hôm nay '+dm(sd))+'). Cập nhật hồ sơ khi cân nặng đổi nhiều.';
   const ti=$('#fc-target');
   if(!ui.fcTouched&&document.activeElement!==ti)ti.value=p.targetKg||'';
-  const tg=parseFloat(ti.value);
+  const tg=pf(ti.value);
   let adh=parseFloat($('#fc-adh').value)/100;if(!(adh>=0.5&&adh<=1))adh=0.9;
   const hm=p.heightCm/100,marks=[25,23,22,21].map(b=>Math.round(b*hm*hm)).filter((v,i,a)=>v<start&&a.indexOf(v)===i); // mốc theo BMI 25, 23, 22, 21 của chiều cao
   const chips=$('#fc-chips');chips.textContent='';
@@ -706,7 +707,7 @@ function renderPlan(){
 
 /* ---------- vẽ: hồ sơ ---------- */
 function formVals(){
-  const g=id=>parseFloat($('#'+id).value);
+  const g=id=>pf($('#'+id).value);
   return Object.assign({name:$('#p-name').value.trim().slice(0,40),sex:$('#p-sex').value,age:g('p-age'),heightCm:g('p-height'),weightKg:g('p-weight'),targetKg:g('p-target')},CX,{activity:ACT[perWeek()]});
 }
 function populateProfile(){
@@ -733,7 +734,7 @@ function renderCalc(){
 /* ---------- kho món và thực đơn của tôi ---------- */
 function renderFoods(){
   const fd=$('#foods');fd.textContent='';
-  const btn=f=>h('button',{class:'food',style:'flex:1;min-width:0',type:'button',onclick:()=>{const q=parseFloat($('#qty').value)||1;addItems([scaled(f,q,ui.meal)]);}},h('span',null,f.n),h('span',{class:'fk'},fmt(f.k)+' kcal'));
+  const btn=f=>h('button',{class:'food',style:'flex:1;min-width:0',type:'button',onclick:()=>{const q=pf($('#qty').value)||1;addItems([scaled(f,q,ui.meal)]);}},h('span',null,f.n),h('span',{class:'fk'},fmt(f.k)+' kcal'));
   Object.keys(FOODS).forEach(k=>fd.append(h('div',{style:'display:flex'},btn(FOODS[k]))));
   Object.values(state.foods).filter(f=>f&&f.n).sort((a,b)=>a.n<b.n?-1:1).forEach(f=>fd.append(h('div',{style:'display:flex;gap:4px'},btn(f),
     h('button',{class:'btn del small',type:'button','aria-label':'Xóa '+f.n+' khỏi kho',onclick:()=>{if(!guard())return;delete state.foods[f.id];persist('foods',f.id,null);renderFoods();}},'×'))));
@@ -849,9 +850,9 @@ function buildStatic(){
   const tp=$('#templates');
   TEMPLATES.forEach(t=>tp.append(h('button',{class:'btn ghost small',type:'button',onclick:()=>addItems(t.parts.map(a=>scaled(FOODS[a[0]],a[1],t.meal)))},t.n)));
   const readCustom=()=>{
-    const name=$('#c-name').value.trim(),k=parseFloat($('#c-k').value);
+    const name=$('#c-name').value.trim(),k=pf($('#c-k').value);
     if(!name||!(k>=0)){toast('Nhập tên món và kcal.');return null;}
-    return {n:name.slice(0,80),k:k,p:parseFloat($('#c-p').value)||0,f:parseFloat($('#c-f').value)||0,c:parseFloat($('#c-c').value)||0};
+    return {n:name.slice(0,80),k:k,p:pf($('#c-p').value)||0,f:pf($('#c-f').value)||0,c:pf($('#c-c').value)||0};
   };
   const clearCustom=()=>['c-name','c-k','c-p','c-f','c-c'].forEach(id=>{$('#'+id).value='';});
   $('#cform').addEventListener('submit',e=>{
@@ -873,7 +874,7 @@ function buildStatic(){
   $('#w-date').value=todayStr();
   $('#wform').addEventListener('submit',e=>{
     e.preventDefault();if(!guard())return;
-    const date=$('#w-date').value||todayStr(),kg=parseFloat($('#w-kg').value),wa=parseFloat($('#w-waist').value),note=$('#w-note').value.trim();
+    const date=$('#w-date').value||todayStr(),kg=pf($('#w-kg').value),wa=pf($('#w-waist').value),note=$('#w-note').value.trim();
     if(!(kg>=30&&kg<=250)){toast('Nhập cân nặng từ 30 đến 250 kg.');return;}
     const o={date:date,kg:kg};if(wa>0)o.waist=wa;if(note)o.note=note;
     state.weights[date]=o;persist('weights',date,o);
