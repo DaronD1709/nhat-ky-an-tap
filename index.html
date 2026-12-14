@@ -112,6 +112,10 @@ select{appearance:none;-webkit-appearance:none;padding-right:38px;background-ima
 .item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:6px 0;border-top:1px solid var(--line)}
 .item .nm{min-width:0;overflow-wrap:anywhere}
 .item .mx{color:var(--muted);font-size:13px}
+.card.fold>h2:first-child{cursor:pointer;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.card.fold>h2:first-child::after{content:"";width:8px;height:8px;border:solid var(--muted);border-width:0 2px 2px 0;transform:rotate(45deg);margin-right:4px;transition:transform .15s}
+.card.fold.collapsed>h2:first-child::after{transform:rotate(-45deg)}
+.card.fold.collapsed>*:not(:first-child){display:none}
 .check{display:flex;gap:10px;align-items:flex-start;padding:8px 0;border-top:1px solid var(--line)}
 .check input{width:22px;height:22px;margin-top:2px;flex:none}
 .check .en{font-weight:600}
@@ -160,7 +164,7 @@ summary{cursor:pointer;font-weight:600}
     <div class="card" id="summary"></div>
     <div class="card" id="dayplan"></div>
 
-    <div class="card">
+    <div class="card" id="addcard">
       <h2>Thêm món</h2>
       <div class="chips" id="mealchips" role="group" aria-label="Bữa"></div>
       <h3 style="margin-top:12px">Bữa mẫu (một chạm)</h3>
@@ -505,7 +509,7 @@ function renderToday(){
       its.map(i=>h('div',{class:'item'},h('div',{class:'nm'},h('div',null,i.name),h('div',{class:'mx'},fmt(i.kcal)+' kcal · đạm '+fmt(i.p,1)+' · béo '+fmt(i.f,1)+' · tinh bột '+fmt(i.c,1))),
         h('button',{class:'btn del small',type:'button','aria-label':'Xóa '+i.name,onclick:()=>editDay(ui.date,d=>{d.items=d.items.filter(x=>x.id!==i.id);})},'Xóa')))));
   });
-  renderWorkout();renderDayPlan();
+  renderWorkout();renderDayPlan();foldSync();
 }
 const exOf=(sid,day)=>day&&day.ex?day.ex:SESS[sid].ex; // bài tập riêng của ngày (nếu đã sửa) thay cho mặc định
 function renderWorkout(){
@@ -1052,7 +1056,16 @@ function renderShop(){
   shopRows().forEach(r=>box.append(h('label',{class:'check',style:'margin:0;color:inherit;font-size:inherit'},h('input',{type:'checkbox'}),
     h('span',{style:'flex:1'},h('div',{class:'en'},r.n),r.t?h('div',{class:'small muted'},r.t):null),h('span',{class:'num',style:'font-size:20px'},r.a))));
 }
-function render(){$('#hello').textContent=P().name?'Xin chào, '+P().name:'';renderFoods();renderMenus();renderStatus();renderToday();renderWeight();renderPlan();populateProfile();renderCalc();}
+/* thu gọn thẻ: nhớ trạng thái trên thiết bị này */
+const FOLD_KEY='nhat-ky-fold',FOLDS=['dayplan','addcard','workout'];
+let fold={};try{fold=JSON.parse(localStorage.getItem(FOLD_KEY)||'{}')||{};}catch(e){}
+function foldSync(){FOLDS.forEach(id=>{const c=$('#'+id),t=c&&c.firstElementChild;if(!t||t.tagName!=='H2')return;
+  c.classList.add('fold');c.classList.toggle('collapsed',!!fold[id]);t.tabIndex=0;t.setAttribute('role','button');t.setAttribute('aria-expanded',String(!fold[id]));});}
+function foldToggle(ev){const c=ev.target.closest&&ev.target.closest('.card.fold');if(!c||ev.target!==c.firstElementChild)return;
+  if(ev.type==='keydown'){if(ev.key!=='Enter'&&ev.key!==' ')return;ev.preventDefault();}
+  fold[c.id]=!fold[c.id];try{localStorage.setItem(FOLD_KEY,JSON.stringify(fold));}catch(e){}foldSync();}
+document.addEventListener('click',foldToggle);document.addEventListener('keydown',foldToggle);
+function render(){$('#hello').textContent=P().name?'Xin chào, '+P().name:'';renderFoods();renderMenus();renderStatus();renderToday();renderWeight();renderPlan();populateProfile();renderCalc();foldSync();}
 
 /* ---------- kết nối kho lưu trữ ---------- */
 function startLocal(){
