@@ -464,7 +464,7 @@ function editDay(date,fn){
   if(!guard())return;
   const d=clone(state.days[date]||{date:date,items:[],done:{}});
   d.items=d.items||[];d.done=d.done||{};fn(d);d.date=date;
-  const empty=!d.items.length&&!Object.keys(d.done).some(k=>d.done[k])&&!d.walkMin;
+  const empty=!d.items.length&&!Object.keys(d.done).some(k=>d.done[k])&&!d.walkMin&&!d.ex;
   if(empty){delete state.days[date];persist('days',date,null);}else{state.days[date]=d;persist('days',date,d);}
   renderToday();renderWeight();
 }
@@ -507,6 +507,7 @@ function renderToday(){
   });
   renderWorkout();renderDayPlan();
 }
+const exOf=(sid,day)=>day&&day.ex?day.ex:SESS[sid].ex; // bài tập riêng của ngày (nếu đã sửa) thay cho mặc định
 function renderWorkout(){
   const box=$('#workout');
   if(box.contains(document.activeElement)&&document.activeElement.tagName==='INPUT'&&(document.activeElement.type==='number'||document.activeElement.inputMode==='decimal'))return;
@@ -516,11 +517,21 @@ function renderWorkout(){
   if(S.gym){
     const done=day.done||{};
     box.append(h('p',{class:'muted small'},'Khởi động 7 phút trước: Treadmill walk 5 phút, Standing pelvic tilt 10 lần, Standing hip circles 10 lần mỗi bên.'));
-    S.ex.forEach((e,i)=>{const key=sid+':'+i,on=!!done[key];
-      box.append(h('label',{class:'check'+(on?' done':''),style:'margin:0;color:inherit;font-size:inherit'},
-        h('input',{type:'checkbox',checked:on,onchange:ev=>editDay(ui.date,d=>{if(ev.target.checked)d.done[key]=true;else delete d.done[key];})}),
-        h('span',null,h('div',{class:'en'},e[0]),h('div',{class:'small muted'},e[1]+' · '+e[2]))));
+    const cur=exOf(sid,day);
+    cur.forEach((e,i)=>{const key=sid+':'+i,on=!!done[key];
+      box.append(h('div',{class:'check'+(on?' done':'')},
+        h('input',{type:'checkbox',checked:on,'aria-label':e[0],onchange:ev=>editDay(ui.date,d=>{if(ev.target.checked)d.done[key]=true;else delete d.done[key];})}),
+        h('span',{style:'flex:1;min-width:0'},h('div',{class:'en'},e[0]),h('div',{class:'small muted'},e[1]+(e[2]?' · '+e[2]:''))),
+        h('button',{class:'btn del small',type:'button','aria-label':'Bỏ '+e[0],onclick:()=>editDay(ui.date,d=>{
+          d.ex=clone(exOf(sid,d));d.ex.splice(i,1);
+          const nd={};Object.keys(d.done).forEach(k=>{if(k.indexOf(sid+':')!==0){nd[k]=d.done[k];return;}const j=+k.slice(sid.length+1);if(j<i)nd[k]=d.done[k];else if(j>i)nd[sid+':'+(j-1)]=d.done[k];});d.done=nd;})},'Bỏ')));
     });
+    box.append(h('form',{class:'row',style:'margin-top:10px',onsubmit:ev=>{ev.preventDefault();const f=ev.target,n=f.n.value.trim();if(!n)return;
+        editDay(ui.date,d=>{d.ex=clone(exOf(sid,d));d.ex.push([n.slice(0,80),f.r.value.trim().slice(0,20)||'3 × 10–12','']);});}},
+      h('input',{type:'text',name:'n',placeholder:'Thêm bài khác (vd: Preacher curl machine)','aria-label':'Tên bài tập',style:'flex:1;min-width:140px'}),
+      h('input',{type:'text',name:'r',placeholder:'3 × 10–12','aria-label':'Số hiệp và số lần',style:'width:90px'}),
+      h('button',{class:'btn small',type:'submit'},'Thêm')));
+    if(day.ex)box.append(h('button',{class:'btn small',type:'button',style:'margin-top:8px',onclick:()=>editDay(ui.date,d=>{delete d.ex;Object.keys(d.done).forEach(k=>{if(k.indexOf(sid+':')===0)delete d.done[k];});})},'Về bài mặc định (xóa tick của buổi này)'));
   }else if(sid==='rest'){
     box.append(h('p',{class:'muted'},'Ngày nghỉ. Giãn nhẹ, ngủ đủ.'));
   }else{
@@ -541,7 +552,7 @@ function weekStats(mon){
     if(t.n>0){out.logged++;kc.push(t.k);pr.push(t.p);}
     if(day&&day.walkMin)out.walk+=day.walkMin;
     const sid=sessionFor(d),S=SESS[sid];
-    if(S.gym){out.gym++;const n=S.ex.length;const dn=day&&day.done?S.ex.filter((_,i)=>day.done[sid+':'+i]).length:0;if(dn>=Math.ceil(n*0.6))out.gymDone++;}
+    if(S.gym){out.gym++;const L=exOf(sid,day),n=L.length;const dn=day&&day.done?L.filter((_,i)=>day.done[sid+':'+i]).length:0;if(n&&dn>=Math.ceil(n*0.6))out.gymDone++;}
   });
   out.kcal=avg(kc);out.prot=avg(pr);return out;
 }
